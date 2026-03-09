@@ -1,0 +1,38 @@
+FindTheFit – API Keys Setup
+
+This project requires API keys for some features to work.
+
+The keys have been removed from the source code for security. 
+You must add your own keys before running the application.
+
+-----------------------------------------------------
+
+1. OpenRouter API Key (used for Deep Search)
+
+File:
+findthefit/app.py
+
+Add your OpenRouter API key here.
+
+You can get an API key from:
+https://openrouter.ai/
+
+Example:
+OPENROUTER_API_KEY = "your_openrouter_api_key_here"
+
+-----------------------------------------------------
+
+2. ChromaDB Cloud API Key (used for vector search)
+
+File:
+findthefit/ml/vector_store.py
+
+Add your ChromaDB Cloud API key here.
+
+You can get an API key from:
+https://www.trychroma.com/
+
+Example:
+CHROMA_API_KEY = "your_chromadb_api_key_here"
+
+-----------------------------------------------------

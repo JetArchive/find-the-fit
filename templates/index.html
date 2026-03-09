@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>FindTheFit</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <h1>FindTheFit</h1>
+      <p class="subtitle">
+        Upload a clothing photo, choose what to search, and we’ll find matching
+        links for you.
+      </p>
+
+      <form
+        class="card"
+        action="{{ url_for('find') }}"
+        method="post"
+        enctype="multipart/form-data"
+      >
+        <div class="field">
+          <label for="image">Upload clothing image</label>
+          <input type="file" id="image" name="image" accept="image/*" required />
+          <input type="hidden" id="preview-data" name="preview_data" />
+
+          <div
+            class="image-preview"
+            id="image-preview"
+            style="{{ 'display: flex;' if preview_data else 'display: none;' }}"
+          >
+            <img
+              id="preview-image"
+              alt="Selected item preview"
+              {% if preview_data %}src="{{ preview_data }}"{% endif %}
+            />
+            <button
+              type="button"
+              class="secondary-button"
+              id="remove-image"
+            >
+              Remove image
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Search type</label>
+          <div class="options">
+            <label>
+              <input
+                type="radio"
+                name="search_type"
+                value="original"
+                checked
+              />
+              <span>Original only (Amazon + eBay)</span>
+            </label>
+            <label>
+              <input type="radio" name="search_type" value="duplicate" />
+              <span>Duplicates only (Temu + Alibaba)</span>
+            </label>
+            <label>
+              <input type="radio" name="search_type" value="both" />
+              <span>Both</span>
+            </label>
+          </div>
+        </div>
+
+        <button class="primary-button" type="submit">Find</button>
+      </form>
+
+      {% if error %}
+      <div class="alert alert-error">
+        {{ error }}
+      </div>
+      {% endif %}
+
+      {% if result %}
+      <div id="results-container">
+        <div class="card results">
+          <h2>Results</h2>
+          <p class="predicted-name">
+            Recognized item:
+            <strong>{{ result.item_name }}</strong>
+          </p>
+
+          {% if result.links.original and (result.search_type == 'original' or
+          result.search_type == 'both') %}
+          <h3>Original items</h3>
+          <ul class="link-list">
+            {% for label, url in result.links.original %}
+            <li><a href="{{ url }}" target="_blank" rel="noopener">{{ label }}</a></li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+
+          {% if result.links.duplicate and (result.search_type == 'duplicate' or
+          result.search_type == 'both') %}
+          <h3>Duplicate items</h3>
+          <ul class="link-list">
+            {% for label, url in result.links.duplicate %}
+            <li><a href="{{ url }}" target="_blank" rel="noopener">{{ label }}</a></li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    <script>
+      (function () {
+        const fileInput = document.getElementById("image");
+        const previewContainer = document.getElementById("image-preview");
+        const previewImage = document.getElementById("preview-image");
+        const removeButton = document.getElementById("remove-image");
+        const previewDataInput = document.getElementById("preview-data");
+        const resultsContainer = document.getElementById("results-container");
+
+        function hideResults() {
+          if (resultsContainer) {
+            resultsContainer.style.display = "none";
+          }
+        }
+
+        if (fileInput) {
+          fileInput.addEventListener("change", function () {
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) {
+              previewImage.src = "";
+              previewContainer.style.display = "none";
+              if (previewDataInput) {
+                previewDataInput.value = "";
+              }
+              hideResults();
+              return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+              const url = e.target?.result;
+              if (typeof url === "string") {
+                previewImage.src = url;
+                if (previewDataInput) {
+                  previewDataInput.value = url;
+                }
+                previewContainer.style.display = "flex";
+                hideResults();
+              }
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        if (removeButton) {
+          removeButton.addEventListener("click", function () {
+            if (fileInput) {
+              fileInput.value = "";
+            }
+            previewImage.src = "";
+            previewContainer.style.display = "none";
+            if (previewDataInput) {
+              previewDataInput.value = "";
+            }
+            hideResults();
+          });
+        }
+      })();
+    </script>
+  </body>
+  </html>
+
